@@ -490,6 +490,7 @@ window.Ui = (function () {
 
   function create(app) {
     const els = {
+      viewport: getEl("viewport"),
       splash: getEl("screen-splash"),
       levelSelect: getEl("screen-level-select"),
       levelHint: getEl("screen-level-hint"),
@@ -526,6 +527,154 @@ window.Ui = (function () {
 
     const splashFx = createSplashFx(els.splashFxCanvas, els.splash);
     const resultReplay = createResultReplay(els.resultReplayCanvas, app);
+    let api = null;
+
+    function isMobileDevice() {
+      const ua = String(navigator.userAgent || "");
+      if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) {
+        return true;
+      }
+      const mtp = typeof navigator.maxTouchPoints === "number" ? navigator.maxTouchPoints : 0;
+      return mtp > 0 && Math.min(window.innerWidth || 0, window.innerHeight || 0) <= 900;
+    }
+
+    function isPortrait() {
+      return (window.innerHeight || 0) > (window.innerWidth || 0);
+    }
+
+    let orientationOverlay = null;
+    let orientationOverlayTextMain = null;
+    let orientationOverlayTextSub = null;
+    let orientationOverlayBtn = null;
+    let orientationGateOn = false;
+    let orientationPrevPaused = false;
+
+    function ensureOrientationOverlay() {
+      if (orientationOverlay) {
+        return;
+      }
+      const host = els.viewport || document.body;
+      const overlay = document.createElement("div");
+      overlay.id = "orientation-overlay";
+      overlay.className = "overlay";
+      overlay.setAttribute("aria-label", "横屏提示");
+      overlay.setAttribute("aria-live", "polite");
+
+      const card = document.createElement("div");
+      card.className = "overlay-card";
+
+      const txt1 = document.createElement("div");
+      txt1.className = "overlay-text";
+      txt1.textContent = "请将手机旋转至横屏";
+
+      const txt2 = document.createElement("div");
+      txt2.className = "overlay-text";
+      txt2.style.opacity = "0.82";
+      txt2.style.fontSize = "14px";
+      txt2.textContent = "横屏体验更好";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn primary";
+      btn.textContent = "我已旋转";
+      btn.addEventListener(
+        "click",
+        function () {
+          evaluateOrientationGate();
+        },
+        false
+      );
+
+      card.appendChild(txt1);
+      card.appendChild(txt2);
+      card.appendChild(btn);
+      overlay.appendChild(card);
+      host.appendChild(overlay);
+
+      orientationOverlay = overlay;
+      orientationOverlayTextMain = txt1;
+      orientationOverlayTextSub = txt2;
+      orientationOverlayBtn = btn;
+    }
+
+    function setOrientationOverlayVisible(visible) {
+      if (!orientationOverlay) {
+        return;
+      }
+      setVisible(orientationOverlay, visible);
+    }
+
+    function setGamePausedByOrientation(shouldPause) {
+      if (app.state.scene !== "game") {
+        return;
+      }
+      if (shouldPause) {
+        orientationPrevPaused = !!app.state.paused;
+        app.state.paused = true;
+        if (api) {
+          api.updateHud();
+        }
+        app.stopLoop();
+        return;
+      }
+      if (!orientationPrevPaused) {
+        app.state.paused = false;
+      }
+      orientationPrevPaused = false;
+      if (api) {
+        api.updateHud();
+      }
+      app.startLoop();
+    }
+
+    function evaluateOrientationGate() {
+      if (!isMobileDevice()) {
+        if (orientationOverlay) {
+          setOrientationOverlayVisible(false);
+        }
+        if (orientationGateOn) {
+          orientationGateOn = false;
+          setGamePausedByOrientation(false);
+        }
+        return;
+      }
+
+      const shouldGate = isPortrait();
+      if (shouldGate === orientationGateOn) {
+        return;
+      }
+      orientationGateOn = shouldGate;
+      if (shouldGate) {
+        ensureOrientationOverlay();
+        setOrientationOverlayVisible(true);
+        setGamePausedByOrientation(true);
+        return;
+      }
+      setOrientationOverlayVisible(false);
+      setGamePausedByOrientation(false);
+    }
+
+    function getFullscreenTarget() {
+      return els.viewport || document.documentElement;
+    }
+
+    function tryLockLandscape() {
+      if (!isMobileDevice()) {
+        return;
+      }
+      const target = getFullscreenTarget();
+      const canFs = target && typeof target.requestFullscreen === "function";
+      const orient = window.screen && window.screen.orientation;
+      const canLock = orient && typeof orient.lock === "function";
+      let p = Promise.resolve();
+      if (canFs && !document.fullscreenElement) {
+        p = p.then(() => target.requestFullscreen()).catch(() => {});
+      }
+      if (canLock) {
+        p = p.then(() => orient.lock("landscape")).catch(() => {});
+      }
+      p.then(() => evaluateOrientationGate()).catch(() => evaluateOrientationGate());
+    }
 
     function showOnly(screenKey) {
       setVisible(els.splash, screenKey === "splash");
@@ -535,6 +684,7 @@ window.Ui = (function () {
       setVisible(els.result, screenKey === "result");
       splashFx.setEnabled(screenKey === "splash");
       resultReplay.setEnabled(screenKey === "result");
+      evaluateOrientationGate();
     }
 
     function applyProgressToLevelButtons() {
@@ -627,7 +777,10 @@ window.Ui = (function () {
     }
 
     function bind() {
-      els.btnStart.addEventListener("click", showLevelSelect);
+      els.btnStart.addEventListener("click", function () {
+        tryLockLandscape();
+        showLevelSelect();
+      });
       els.btnLevelBack.addEventListener("click", showSplash);
       els.btnLevel1.addEventListener("click", () => showLevelHint(0));
       els.btnLevel2.addEventListener("click", () => showLevelHint(1));
@@ -635,7 +788,10 @@ window.Ui = (function () {
       els.btnLevel4.addEventListener("click", () => showLevelHint(3));
       els.btnLevel5.addEventListener("click", () => showLevelHint(4));
       els.btnLevel6.addEventListener("click", () => showLevelHint(5));
-      els.btnHintStart.addEventListener("click", startGameFromHint);
+      els.btnHintStart.addEventListener("click", function () {
+        tryLockLandscape();
+        startGameFromHint();
+      });
       els.btnHintBack.addEventListener("click", showLevelSelect);
       els.btnResultBack.addEventListener("click", showLevelSelect);
       els.btnResultRetry.addEventListener("click", () => showLevelHint(app.state.levelIndex));
@@ -648,7 +804,10 @@ window.Ui = (function () {
 
     bind();
 
-    return {
+    window.addEventListener("resize", evaluateOrientationGate, false);
+    window.addEventListener("orientationchange", evaluateOrientationGate, false);
+
+    api = {
       showSplash,
       showLevelSelect,
       showLevelHint,
@@ -694,6 +853,8 @@ window.Ui = (function () {
         els.hudEnergy.textContent = `能量 ${energy}%${pausedText}`;
       },
     };
+    evaluateOrientationGate();
+    return api;
   }
 
   return {
