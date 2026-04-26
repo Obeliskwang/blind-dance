@@ -1,7 +1,7 @@
 html,
 body {
   width: 100%;
-  height: 100%;
+  height: 100vh;
   margin: 0;
   padding: 0;
   background: #050a10;
@@ -9,7 +9,10 @@ body {
   font-family: sans-serif;
   user-select: none;
   -webkit-user-select: none;
-  height: -webkit-fill-available; /* 适配移动端浏览器 */
+  height: -webkit-fill-available;
+  /* 增加移动端最小高度兼容，解决夸克地址栏压缩高度 */
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
 }
 
 #viewport {
@@ -17,6 +20,8 @@ body {
   width: 100vw;
   height: 100vh;
   overflow: hidden;
+  /* 只加核心安全延伸，不破坏全屏背景 */
+  viewport-fit: cover;
 }
 
 .screen {
@@ -86,7 +91,6 @@ body {
   color: #173b2b;
   text-shadow: 0 3px 10px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 220, 140, 0.35);
 }
-
 
 .splash-ornament {
   width: min(520px, 86%);
@@ -192,7 +196,8 @@ body {
 .level-buttons {
   position: absolute;
   left: 50%;
-  bottom: 16%;
+  /* 适配手机底部小黑条/浏览器栏，不被遮挡 */
+  bottom: max(16%, 20px);
   transform: translateX(-50%);
   display: flex;
   gap: 12px;
@@ -246,7 +251,6 @@ body {
   top: 0;
   width: 100vw;
   height: 100vh;
-  /* 删掉之前的 transform 和 min() 限制 */
 }
 
 #bg-canvas,
@@ -275,6 +279,52 @@ body {
   background: radial-gradient(circle at center, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.9));
   flex-direction: column;
   gap: 12px;
+  /* 小屏高度不足时允许滚动，防止内容卡死 */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-height: 520px) {
+  #screen-result {
+    justify-content: flex-start;
+    padding-bottom: 24px;
+    gap: 8px;
+  }
+
+  .result-title {
+    font-size: 22px;
+  }
+
+  .result-achievement-card {
+    width: min(640px, calc(100% - 32px));
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+
+  .result-achievement-cn {
+    font-size: 16px;
+  }
+
+  .result-achievement-message {
+    font-size: 13px;
+  }
+
+  .result-replay {
+    max-width: calc(100% - 32px);
+    height: min(36vh, 240px);
+    aspect-ratio: 15 / 11;
+    border-radius: 14px;
+  }
+
+  .result-buttons {
+    padding-bottom: 20px;
+    gap: 8px;
+  }
+
+  .result-buttons .btn {
+    padding: 12px 14px;
+    font-size: 14px;
+  }
 }
 
 .result-title {
@@ -356,7 +406,6 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  align-items: center;
 }
 
 .overlay-text {
