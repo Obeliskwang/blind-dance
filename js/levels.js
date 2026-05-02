@@ -198,7 +198,7 @@ window.LEVELS = [
     bg: CONFIG.UI_ASSETS.LEVEL_1_BG,
     hintBackground: CONFIG.UI_ASSETS.LEVEL_5_HINT_BG,
     hintText: "光忽明忽暗，别被它骗了。",
-    decayPhaseMs: 30000,
+    decayPhaseMs: 35000,
     cols: 22,
     rows: 16,
     generateGrid: function () {
