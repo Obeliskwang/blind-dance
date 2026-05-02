@@ -158,21 +158,40 @@ window.Renderer = (function () {
     ctx.stroke();
   }
 
-  function drawPlayer(renderer, state) {
+function drawPlayer(renderer, state) {
     const ctx = renderer.bgCtx;
     const geom = getGeom(state);
     const playerPx = GameEngine.cellCenterPx(state, state.player.x, state.player.y);
     const img = getImage(renderer, CONFIG.UI_ASSETS.FIREFLY);
+    
+    // 获取当前的朝向状态
+    const isFlipped = !!state.player.facingLeft;
+
+    ctx.save(); // 1. 保存当前正常状态
+
     if (img) {
-      const size = Math.max(14, Math.min(40, geom.cs * 0.8));
-      ctx.drawImage(img, playerPx.x - size / 2, playerPx.y - size / 2, size, size);
-      return;
+        const size = Math.max(14, Math.min(40, geom.cs * 0.8));
+        
+        if (isFlipped) {
+            // 2. 执行翻转逻辑
+            ctx.translate(playerPx.x, playerPx.y); // 将原点移到角色中心
+            ctx.scale(-1, 1);                      // 水平镜像翻转
+            // 因为原点已经移到中心了，所以绘制坐标要从 0,0 开始偏移
+            ctx.drawImage(img, -size / 2, -size / 2, size, size);
+        } else {
+            // 正常绘制
+            ctx.drawImage(img, playerPx.x - size / 2, playerPx.y - size / 2, size, size);
+        }
+    } else {
+        // 降级处理：圆圈不需要翻转，直接画
+        ctx.fillStyle = CONFIG.COLORS.PLAYER;
+        ctx.beginPath();
+        ctx.arc(playerPx.x, playerPx.y, Math.max(6, geom.cs * 0.25), 0, Math.PI * 2);
+        ctx.fill();
     }
-    ctx.fillStyle = CONFIG.COLORS.PLAYER;
-    ctx.beginPath();
-    ctx.arc(playerPx.x, playerPx.y, Math.max(6, geom.cs * 0.25), 0, Math.PI * 2);
-    ctx.fill();
-  }
+
+    ctx.restore(); // 3. 恢复状态，避免后续绘制也被翻转
+}
 
   function drawFog(renderer, state) {
     const ctx = renderer.fogCtx;

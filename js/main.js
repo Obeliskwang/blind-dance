@@ -21,7 +21,7 @@ window.addEventListener("load", function () {
       img.src = src;
       assets.images[src] = img;
     }
-  } catch (e) {}
+  } catch (e) { }
 
   const renderer = Renderer.create(bgCanvas, fogCanvas, assets);
   const touch = TouchInput.create();
@@ -56,7 +56,21 @@ window.addEventListener("load", function () {
     lastTs = ts;
 
     try {
-      const touchDir = TouchInput.consumeSwipe(touch);
+
+      // --- 核心修改：处理逻辑旋转下的滑动方向 ---
+      let touchDir = TouchInput.consumeSwipe(touch);
+
+      // // 检测是否处于竖屏（即触发了 CSS 旋转 90 度）
+      // if (window.innerHeight > window.innerWidth && touchDir) {
+      //     const rotationMap = {
+      //         'up': 'right',    // 竖屏向上划 -> 逻辑向右
+      //         'down': 'left',   // 竖屏向下划 -> 逻辑向左
+      //         'left': 'up',     // 竖屏向左划 -> 逻辑向上
+      //         'right': 'down'   // 竖屏向右划 -> 逻辑向下
+      //     };
+      //     touchDir = rotationMap[touchDir];
+      // }
+
       const dir = state.paused ? null : (pendingDir || touchDir);
       pendingDir = null;
       const res = GameEngine.update(state, dt, dir);
@@ -73,10 +87,25 @@ window.addEventListener("load", function () {
       return;
     }
     rafId = requestAnimationFrame(loop);
+
   }
 
   function startGame(levelIndex) {
+
+    // --- 适配逻辑旋转的 Canvas 尺寸 ---
+    // const isPortrait = window.innerHeight > window.innerWidth;
+    // const cw = isPortrait ? window.innerHeight : window.innerWidth;
+    // const ch = isPortrait ? window.innerWidth : window.innerHeight;
+
+    // // 必须修改 Canvas 的属性，Canvas 内部的坐标系才会跟着变
+    // bgCanvas.width = cw;
+    // bgCanvas.height = ch;
+    // fogCanvas.width = cw;
+    // fogCanvas.height = ch;
+
+    // 接下来再调用引擎加载关卡
     const ok = GameEngine.loadLevel(state, levelIndex);
+    // 
     if (!ok) {
       ui.showError(CONFIG.ERROR_TEXT);
       return;
@@ -102,6 +131,33 @@ window.addEventListener("load", function () {
     startLoop,
     stopLoop,
   };
+
+  // 全局点击/触摸坐标修正补丁
+  // function fixTouchCoordinate(e) {
+  //     // 只有在竖屏逻辑旋转开启时才拦截
+  //     if (window.innerHeight > window.innerWidth) {
+  //         const touch = e.touches ? e.touches[0] : e;
+
+  //         // 计算旋转后的坐标偏移
+  //         // 逻辑 X = 原始 Y
+  //         // 逻辑 Y = 屏幕宽度 - 原始 X
+  //         const newX = touch.clientY;
+  //         const newY = window.innerWidth - touch.clientX;
+
+  //         // 重新定义事件的属性（注意：这在某些严格模式下可能需要通过 Object.defineProperty）
+  //         // 简单处理：我们将修正后的坐标挂载在事件对象上供 UI.js 或 Touch.js 使用
+  //         e.logicalX = newX;
+  //         e.logicalY = newY;
+  //     } else {
+  //         const touch = e.touches ? e.touches[0] : e;
+  //         e.logicalX = touch.clientX;
+  //         e.logicalY = touch.clientY;
+  //     }
+  // }
+
+  // 监听捕获阶段，确保在所有业务逻辑之前运行
+  // document.addEventListener('touchstart', fixTouchCoordinate, true);
+  // document.addEventListener('mousedown', fixTouchCoordinate, true);
 
   const ui = Ui.create(app);
 

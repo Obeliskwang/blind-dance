@@ -157,19 +157,12 @@ window.LEVELS = [
     hintBackground: CONFIG.UI_ASSETS.HINT_FALLBACK_BG,
     bg: CONFIG.UI_ASSETS.LEVEL_1_BG,
     hintText: "贪恋光亮，还是直奔终点？",
-    grid: [
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-      [1, 2, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 3, 1],
-      [1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1],
-      [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1],
-      [1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 1],
-      [1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1],
-      [1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1],
-      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
-      [1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1],
-      [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1],
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    ],
+    cols: 15,
+    rows: 11,
+    generateGrid: function () {
+      return generateMazeGrid(15, 11);
+    },
+    itemsConfig: { dew: 1, web: 0, tunnel: 0, tunnelNearExit: true },
   },
   {
     id: 3,
@@ -177,19 +170,13 @@ window.LEVELS = [
     hintBackground: CONFIG.UI_ASSETS.LEVEL_3_HINT_BG,
     bg: CONFIG.UI_ASSETS.LEVEL_1_BG,
     hintText: "越是心急，越被束缚。",
-    grid: [
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-      [1, 2, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 3, 1],
-      [1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1],
-      [1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1],
-      [1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1],
-      [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1],
-      [1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1],
-      [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
-      [1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1],
-      [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1],
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    ],
+    decayPhaseMs: 50000,
+    cols: 22,
+    rows: 16,
+    generateGrid: function () {
+      return generateMazeGrid(22, 16);
+    },
+    itemsConfig: { dew: 0, web: 2, tunnel: 0, tunnelNearExit: true },
   },
   {
     id: 4,
@@ -197,7 +184,7 @@ window.LEVELS = [
     bg: CONFIG.UI_ASSETS.LEVEL_1_BG,
     hintBackground: CONFIG.UI_ASSETS.LEVEL_4_HINT_BG,
     hintText: "风会把你带回原点。",
-    decayPhaseMs: 50000,
+    decayPhaseMs: 60000,
     cols: 22,
     rows: 16,
     generateGrid: function () {
@@ -211,7 +198,7 @@ window.LEVELS = [
     bg: CONFIG.UI_ASSETS.LEVEL_1_BG,
     hintBackground: CONFIG.UI_ASSETS.LEVEL_5_HINT_BG,
     hintText: "光忽明忽暗，别被它骗了。",
-    decayPhaseMs: 28000,
+    decayPhaseMs: 30000,
     cols: 22,
     rows: 16,
     generateGrid: function () {
@@ -225,12 +212,12 @@ window.LEVELS = [
     bg: CONFIG.UI_ASSETS.LEVEL_1_BG,
     hintBackground: CONFIG.UI_ASSETS.LEVEL_6_HINT_BG,
     hintText: "跳过蛛网，追上月光。",
-    decayPhaseMs: 28000,
+    decayPhaseMs: 60000,
     cols: 22,
     rows: 16,
     generateGrid: function () {
       return generateMazeGrid(22, 16);
     },
-    itemsConfig: { dew: 1, web: 2, tunnel: 2 },
+    itemsConfig: { dew: 1, web: 2, tunnel: 1 },
   },
 ];

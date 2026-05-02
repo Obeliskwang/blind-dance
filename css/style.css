@@ -1,7 +1,7 @@
 html,
 body {
   width: 100%;
-  height: 100vh;
+  height: 100%; /* 移除固定的 100vh，改为 100% 更有利于旋转计算 */
   margin: 0;
   padding: 0;
   background: #050a10;
@@ -9,10 +9,8 @@ body {
   font-family: sans-serif;
   user-select: none;
   -webkit-user-select: none;
+  /* 解决移动端地址栏伸缩问题 */
   height: -webkit-fill-available;
-  /* 增加移动端最小高度兼容，解决夸克地址栏压缩高度 */
-  min-height: 100vh;
-  min-height: -webkit-fill-available;
 }
 
 #viewport {
@@ -20,9 +18,36 @@ body {
   width: 100vw;
   height: 100vh;
   overflow: hidden;
-  /* 只加核心安全延伸，不破坏全屏背景 */
-  viewport-fit: cover;
+  background: #050a10;
+  /* 确保旋转时的变换中心准确 */
+  transform-origin: top left; 
 }
+
+/* --- 逻辑旋转核心逻辑：当检测到手机处于竖屏状态时 --- */
+/* @media screen and (orientation: portrait) {
+  #viewport { */
+    /* 1. 逻辑交换：竖屏时的逻辑宽度 = 物理高度，逻辑高度 = 物理宽度 */
+    /* width: 100vh;
+    height: 100vw; */
+
+    /* 2. 执行旋转 90 度 */
+    /* transform: rotate(90deg); */
+
+    /* 3. 偏移修正：
+       旋转点在左上角 (0,0)，旋转 90 度后，整个容器会翻到屏幕右侧。
+       我们需要把左边距 (left) 设置为 100vw，把它拉回屏幕中央。
+    */
+    /* position: absolute;
+    top: 0;
+    left: 100vw;
+  } */
+
+  /* 4. 这里的 screen 已经是旋转后的了，所以它们会自动铺满新的容器 */
+  /* .screen {
+    width: 100%;
+    height: 100%;
+  }
+} */
 
 .screen {
   position: absolute;
@@ -186,6 +211,52 @@ body {
   background: rgba(0, 0, 0, 0.45);
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* --- 游戏内 UI 增强 --- */
+
+/* 暂停触发按钮：参考 #btn-level-back 的定位，但放在右侧 */
+.pause-trigger-btn {
+  position: absolute; /* 改为 absolute 以配合 #viewport 容器 */
+  right: 16px;
+  top: 16px;
+  z-index: 10; /* 高于游戏 Canvas */
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px; /* 统一使用你定义的按钮圆角 */
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+.pause-trigger-btn:hover {
+  background: rgba(0, 0, 0, 0.6);
+  transform: scale(1.05);
+}
+
+.pause-trigger-btn:active {
+  transform: scale(0.95);
+}
+
+/* 暂停面板内部的按钮容器 */
+.pause-menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.pause-menu-buttons .btn {
+  width: 100%; /* 让面板内的按钮等宽 */
+  padding: 16px;
+  font-weight: 600;
 }
 
 .btn[disabled] {

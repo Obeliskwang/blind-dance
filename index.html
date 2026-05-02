@@ -3,9 +3,16 @@
 
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover" />
     <title>萤出个路</title>
+    
+    <meta name="screen-orientation" content="landscape">
+    <meta name="x5-orientation" content="landscape">
+    <meta name="full-screen" content="yes">
+    <meta name="x5-fullscreen" content="true">
+    
     <link rel="stylesheet" href="./css/style.css" />
+
 </head>
 
 <body>
@@ -18,10 +25,9 @@
                         <h1 class="splash-title">萤出个路</h1>
                     </div>
                     <div class="splash-ornament" aria-hidden="true">
-                        <svg viewBox="0 0 600 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-                            <path d="M16 22c48-18 86-10 118 0 36 12 70 12 98 0 18-8 34-20 56-20 18 0 32 8 44 18 10 8 20 14 36 14s26-6 36-14c12-10 26-18 44-18 22 0 38 12 56 20 28 12 62 12 98 0 32-10 70-18 118 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                        <svg viewBox="0 0 600 44" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 22c48-18 86-10 118 0 36 12 70 12 98 0 18-8 34-20 56-20 18 0 32 8 44 18 10 8 20 14 36 14s26-6 36-14c12-10 26-18 44-18 22 0 38 12 56 20 28 12 62 12 98 0 32-10 70-18 118 0" fill="none" stroke="currentColor" stroke-width="1.6" />
                             <path d="M300 10c-6 6-9 10-9 12s3 6 9 12c6-6 9-10 9-12s-3-6-9-12z" fill="currentColor" opacity="0.7" />
-                            <path d="M266 22c10-10 20-14 34-14s24 4 34 14c-10 10-20 14-34 14s-24-4-34-14z" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.55" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
                     </div>
                     <div class="splash-subtitle">四周黑洞洞，而你是唯一的光</div>
@@ -32,12 +38,12 @@
 
         <div id="screen-level-select" class="screen" aria-label="关卡选择">
             <div class="level-buttons">
-                <button id="btn-level-1" class="btn level" type="button" data-level="0">关卡 1</button>
-                <button id="btn-level-2" class="btn level" type="button" data-level="1">关卡 2</button>
-                <button id="btn-level-3" class="btn level" type="button" data-level="2">关卡 3</button>
-                <button id="btn-level-4" class="btn level" type="button" data-level="3">关卡 4</button>
-                <button id="btn-level-5" class="btn level" type="button" data-level="4">关卡 5</button>
-                <button id="btn-level-6" class="btn level" type="button" data-level="5">关卡 6</button>
+                <button id="btn-level-1" class="btn level" type="button">关卡 1</button>
+                <button id="btn-level-2" class="btn level" type="button">关卡 2</button>
+                <button id="btn-level-3" class="btn level" type="button">关卡 3</button>
+                <button id="btn-level-4" class="btn level" type="button">关卡 4</button>
+                <button id="btn-level-5" class="btn level" type="button">关卡 5</button>
+                <button id="btn-level-6" class="btn level" type="button">关卡 6</button>
             </div>
             <button id="btn-level-back" class="btn secondary" type="button">返回</button>
         </div>
@@ -57,17 +63,33 @@
                 <div id="hud-level">关卡 1</div>
                 <div id="hud-energy">能量 100%</div>
             </div>
+            <button type="button" id="btn-game-pause-trigger" class="pause-trigger-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16" rx="1" />
+                    <rect x="14" y="4" width="4" height="16" rx="1" />
+                </svg>
+            </button>
+        </div>
+
+        <div id="screen-pause" class="overlay" aria-label="暂停菜单">
+            <div class="overlay-card">
+                <div class="overlay-text" style="font-size: 24px; margin-bottom: 24px; letter-spacing: 2px;">游戏暂停</div>
+                <div class="pause-menu-buttons">
+                    <button type="button" id="btn-pause-continue" class="btn primary">继续游戏</button>
+                    <button type="button" id="btn-pause-exit" class="btn secondary">退出到目录</button>
+                </div>
+            </div>
         </div>
 
         <div id="screen-result" class="screen" aria-label="结算">
             <div id="result-title" class="result-title"></div>
-            <div id="result-achievement" class="result-achievement-card" aria-label="成就">
+            <div id="result-achievement" class="result-achievement-card">
                 <div id="result-achievement-cn" class="result-achievement-cn"></div>
                 <div id="result-achievement-en" class="result-achievement-en"></div>
                 <div id="result-achievement-message" class="result-achievement-message"></div>
                 <div id="result-stats" class="result-stats"></div>
             </div>
-            <canvas id="result-replay-canvas" class="result-replay" width="600" height="440" aria-label="轨迹回放"></canvas>
+            <canvas id="result-replay-canvas" class="result-replay" width="600" height="440"></canvas>
             <div class="result-buttons">
                 <button id="btn-result-retry" class="btn primary" type="button">重试</button>
                 <button id="btn-result-next" class="btn primary" type="button">下一关</button>
@@ -75,10 +97,10 @@
             </div>
         </div>
 
-        <div id="error-overlay" class="overlay" aria-label="错误提示" aria-live="polite">
+        <div id="error-overlay" class="overlay" aria-label="错误提示">
             <div class="overlay-card">
-                <div id="error-text" class="overlay-text">哎呀，出错了，请重启试试吧~</div>
-                <button id="btn-reload" class="btn primary" type="button">重新开始</button>
+                <div id="error-text" class="overlay-text">出错了，请刷新重试</div>
+                <button id="btn-reload" class="btn primary" type="button">重新加载</button>
             </div>
         </div>
     </div>
@@ -92,5 +114,4 @@
     <script src="./js/ui.js"></script>
     <script src="./js/main.js"></script>
 </body>
-
 </html>

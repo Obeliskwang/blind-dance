@@ -146,7 +146,7 @@ window.Ui = (function () {
         p.vx *= 0.985;
         p.vy = p.vy * 0.985 + 0.00001 * dt;
         p.rot += p.rotV * dt;
-        const t = p.life / p.ttl;
+        const t = p.life / p.ttt;
         const alpha = Math.min(1, Math.max(0, t)) * 0.72;
         drawStar(p.x, p.y, p.size * (0.7 + (1 - t) * 0.55), p.rot, p.color, alpha);
       }
@@ -347,7 +347,7 @@ window.Ui = (function () {
         return [];
       }
       let hasTime = true;
-      for (let i = 0; i < nextTrail.length; i += 1) {
+      for (let i = 0; i < nextTrail.length; i++) {
         if (typeof nextTrail[i].tMs !== "number") {
           hasTime = false;
           break;
@@ -357,7 +357,7 @@ window.Ui = (function () {
         return nextTrail.slice();
       }
       const out = [];
-      for (let i = 0; i < nextTrail.length; i += 1) {
+      for (let i = 0; i < nextTrail.length; i++) {
         const c = nextTrail[i];
         out.push({ x: c.x, y: c.y, tMs: i * CONFIG.MOVE_DURATION_MS });
       }
@@ -393,7 +393,7 @@ window.Ui = (function () {
       ctx.lineJoin = "round";
       ctx.beginPath();
       ctx.moveTo(toPx(trail[0]).x, toPx(trail[0]).y);
-      for (let i = 1; i <= idx; i += 1) {
+      for (let i = 1; i <= idx; i++) {
         const p = toPx(trail[i]);
         ctx.lineTo(p.x, p.y);
       }
@@ -523,11 +523,18 @@ window.Ui = (function () {
       btnResultBack: getEl("btn-result-back"),
       btnReload: getEl("btn-reload"),
       errorText: getEl("error-text"),
+      btnGameExit: null,
+      screenPause: getEl("screen-pause"),
+      btnPauseContinue: getEl("btn-pause-continue"),
+      btnPauseExit: getEl("btn-pause-exit"),
+      btnPauseTrigger: getEl("btn-game-pause-trigger"),
     };
 
     const splashFx = createSplashFx(els.splashFxCanvas, els.splash);
     const resultReplay = createResultReplay(els.resultReplayCanvas, app);
-    let api = null;
+    let api = {
+      updateHud: function () {}
+    }
 
     function isMobileDevice() {
       const ua = String(navigator.userAgent || "");
@@ -538,142 +545,12 @@ window.Ui = (function () {
       return mtp > 0 && Math.min(window.innerWidth || 0, window.innerHeight || 0) <= 900;
     }
 
-    function isPortrait() {
-      return (window.innerHeight || 0) > (window.innerWidth || 0);
-    }
-
-    let orientationOverlay = null;
-    let orientationOverlayTextMain = null;
-    let orientationOverlayTextSub = null;
-    let orientationOverlayBtn = null;
-    let orientationGateOn = false;
-    let orientationPrevPaused = false;
-
-    function ensureOrientationOverlay() {
-      if (orientationOverlay) {
-        return;
-      }
-      const host = els.viewport || document.body;
-      const overlay = document.createElement("div");
-      overlay.id = "orientation-overlay";
-      overlay.className = "overlay";
-      overlay.setAttribute("aria-label", "横屏提示");
-      overlay.setAttribute("aria-live", "polite");
-
-      const card = document.createElement("div");
-      card.className = "overlay-card";
-
-      const txt1 = document.createElement("div");
-      txt1.className = "overlay-text";
-      txt1.textContent = "请将手机旋转至横屏";
-
-      const txt2 = document.createElement("div");
-      txt2.className = "overlay-text";
-      txt2.style.opacity = "0.82";
-      txt2.style.fontSize = "14px";
-      txt2.textContent = "横屏体验更好";
-
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn primary";
-      btn.textContent = "我已旋转";
-      btn.addEventListener(
-        "click",
-        function () {
-          evaluateOrientationGate();
-        },
-        false
-      );
-
-      card.appendChild(txt1);
-      card.appendChild(txt2);
-      card.appendChild(btn);
-      overlay.appendChild(card);
-      host.appendChild(overlay);
-
-      orientationOverlay = overlay;
-      orientationOverlayTextMain = txt1;
-      orientationOverlayTextSub = txt2;
-      orientationOverlayBtn = btn;
-    }
-
-    function setOrientationOverlayVisible(visible) {
-      if (!orientationOverlay) {
-        return;
-      }
-      setVisible(orientationOverlay, visible);
-    }
-
-    function setGamePausedByOrientation(shouldPause) {
-      if (app.state.scene !== "game") {
-        return;
-      }
-      if (shouldPause) {
-        orientationPrevPaused = !!app.state.paused;
-        app.state.paused = true;
-        if (api) {
-          api.updateHud();
-        }
-        app.stopLoop();
-        return;
-      }
-      if (!orientationPrevPaused) {
-        app.state.paused = false;
-      }
-      orientationPrevPaused = false;
-      if (api) {
-        api.updateHud();
-      }
-      app.startLoop();
-    }
-
-    function evaluateOrientationGate() {
-      if (!isMobileDevice()) {
-        if (orientationOverlay) {
-          setOrientationOverlayVisible(false);
-        }
-        if (orientationGateOn) {
-          orientationGateOn = false;
-          setGamePausedByOrientation(false);
-        }
-        return;
-      }
-
-      const shouldGate = isPortrait();
-      if (shouldGate === orientationGateOn) {
-        return;
-      }
-      orientationGateOn = shouldGate;
-      if (shouldGate) {
-        ensureOrientationOverlay();
-        setOrientationOverlayVisible(true);
-        setGamePausedByOrientation(true);
-        return;
-      }
-      setOrientationOverlayVisible(false);
-      setGamePausedByOrientation(false);
-    }
-
     function getFullscreenTarget() {
       return els.viewport || document.documentElement;
     }
 
     function tryLockLandscape() {
-      if (!isMobileDevice()) {
-        return;
-      }
-      const target = getFullscreenTarget();
-      const canFs = target && typeof target.requestFullscreen === "function";
-      const orient = window.screen && window.screen.orientation;
-      const canLock = orient && typeof orient.lock === "function";
-      let p = Promise.resolve();
-      if (canFs && !document.fullscreenElement) {
-        p = p.then(() => target.requestFullscreen()).catch(() => {});
-      }
-      if (canLock) {
-        p = p.then(() => orient.lock("landscape")).catch(() => {});
-      }
-      p.then(() => evaluateOrientationGate()).catch(() => evaluateOrientationGate());
+      // 已清空所有横屏逻辑
     }
 
     function showOnly(screenKey) {
@@ -684,7 +561,11 @@ window.Ui = (function () {
       setVisible(els.result, screenKey === "result");
       splashFx.setEnabled(screenKey === "splash");
       resultReplay.setEnabled(screenKey === "result");
-      evaluateOrientationGate();
+
+      if (els.btnPauseTrigger) {
+        setVisible(els.btnPauseTrigger, screenKey === "game");
+      }
+      setVisible(els.screenPause, false);
     }
 
     function applyProgressToLevelButtons() {
@@ -800,12 +681,27 @@ window.Ui = (function () {
         hideError();
         showSplash();
       });
+
+      els.btnPauseTrigger.addEventListener("click", function() {
+        app.stopLoop();
+        app.state.paused = true;
+        setVisible(els.screenPause, true);
+        api.updateHud();
+      });
+
+      els.btnPauseContinue.addEventListener("click", function() {
+        app.state.paused = false;
+        setVisible(els.screenPause, false);
+        app.startLoop();
+        api.updateHud();
+      });
+
+      els.btnPauseExit.addEventListener("click", function() {
+        app.state.paused = false;
+        setVisible(els.screenPause, false);
+        showLevelSelect();
+      });
     }
-
-    bind();
-
-    window.addEventListener("resize", evaluateOrientationGate, false);
-    window.addEventListener("orientationchange", evaluateOrientationGate, false);
 
     api = {
       showSplash,
@@ -853,7 +749,8 @@ window.Ui = (function () {
         els.hudEnergy.textContent = `能量 ${energy}%${pausedText}`;
       },
     };
-    evaluateOrientationGate();
+
+    bind();
     return api;
   }
 

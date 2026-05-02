@@ -82,15 +82,30 @@ window.GameEngine = (function () {
   }
 
   function applyLevelGeometry(level, grid) {
-    const rows = grid && grid.length ? grid.length : CONFIG.GRID_ROWS;
-    const cols = grid && grid[0] && grid[0].length ? grid[0].length : CONFIG.GRID_COLS;
-    const cellSize = Math.min(CONFIG.LOGICAL_WIDTH / cols, CONFIG.LOGICAL_HEIGHT / rows);
-    level.cols = cols;
-    level.rows = rows;
-    level.cellSize = cellSize;
-    level.offsetX = (CONFIG.LOGICAL_WIDTH - cols * cellSize) / 2;
-    level.offsetY = (CONFIG.LOGICAL_HEIGHT - rows * cellSize) / 2;
-  }
+  const rows = grid.length;
+  const cols = grid[0].length;
+
+  // 获取当前的 Canvas 元素（或者从某个全局配置获取当前的逻辑宽度）
+  const canvas = document.getElementById("bg-canvas");
+  const screenW = canvas.width;
+  const screenH = canvas.height;
+
+  // 这里的关键：根据当前 Canvas 宽度动态计算格子大小
+  // 留出一定的边距（例如 0.9 表示占用 90% 的屏幕空间）
+  const padding = 40; 
+  const availableW = screenW - padding;
+  const availableH = screenH - padding;
+
+  const cellSizeW = availableW / cols;
+  const cellSizeH = availableH / rows;
+  
+  // 取较小值以确保地图完整显示在屏幕内
+  level.cellSize = Math.min(cellSizeW, cellSizeH, CONFIG.MAX_CELL_SIZE || 60);
+
+  // 计算偏移量以实现居中
+  level.offsetX = (screenW - cols * level.cellSize) / 2;
+  level.offsetY = (screenH - rows * level.cellSize) / 2;
+}
 
   function collectWalkableCells(grid) {
     const out = [];
@@ -156,7 +171,7 @@ window.GameEngine = (function () {
     for (let i = 0; i < tunnels; i += 1) {
       let pool = walkable;
       if (tunnelNearExit && exitCell) {
-        pool = walkable.filter(c => Math.abs(c.x - exitCell.x) + Math.abs(c.y - exitCell.y) <= 3);
+        pool = walkable.filter(c => Math.abs(c.x - exitCell.x) + Math.abs(c.y - exitCell.y) <= 8);
         if (!pool.length) {
           pool = walkable;
         }
@@ -220,6 +235,7 @@ window.GameEngine = (function () {
         toX: 0,
         toY: 0,
         moveElapsed: 0,
+        facingLeft: false, // <-- 新增这一行，默认朝右
       },
       energy: {
         value: CONFIG.ENERGY_START,
@@ -278,6 +294,7 @@ window.GameEngine = (function () {
     state.player.x = state.player.cellX;
     state.player.y = state.player.cellY;
     state.player.isMoving = false;
+    state.player.facingLeft = false; // 每次重置时，角色默认朝右
     state.player.moveElapsed = 0;
     state.energy.startValue = CONFIG.ENERGY_START;
     state.energy.value = CONFIG.ENERGY_START;
@@ -325,8 +342,10 @@ window.GameEngine = (function () {
     let dy = 0;
     if (dir === "left") {
       dx = -1;
+      p.facingLeft = true;
     } else if (dir === "right") {
       dx = 1;
+      p.facingLeft = false;
     } else if (dir === "up") {
       dy = -1;
     } else if (dir === "down") {
@@ -498,13 +517,17 @@ window.GameEngine = (function () {
       return;
     }
     if (it.type === "web") {
-      state.energy.value = clamp(state.energy.value - 20, 0, 100);
-      state.effects.rootedMs = Math.max(state.effects.rootedMs, 1000);
+      
+      state.energy.value = clamp(state.energy.value * 0.9, 0, 100);
+      state.effects.rootedMs = Math.max(state.effects.rootedMs, 2000);
+    
+       state.items.splice(hit.index, 1);
       return;
+      
     }
     if (it.type === "tunnel") {
       const rng = createRng((Date.now() ^ ((state.level ? state.level.id : 0) * 65537)) >>> 0);
-      const toStart = rng() < 0.5;
+      const toStart = rng() < 0.1;
       if (toStart) {
         teleportToCell(state, state.startCell);
         return;
