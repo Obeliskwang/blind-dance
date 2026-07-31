@@ -11,11 +11,11 @@
 
 听起来简单？嘿嘿，黑暗会告诉你答案。🫧
 
-![logo](E:\Obeliskw\blind-dance\blind-dance-main\images\logo.jpg)
+![logo](..//blind-dance-main/images/logo.jpg)
 
 ## 🕯️ 玩法指南
 
-<img src="E:\Obeliskw\blind-dance\blind-dance-main\images\firefly.png" alt="firefly" style="zoom:33%;" />
+<img src="../blind-dance-main/images/firefly.png" alt="firefly" style="zoom:33%;" />
 
 - 开局 3 秒：睁大眼睛，记住路！这是萤火虫的黄金记忆时间。
 - 光会衰减：能量越低，可视范围越小，最后会被夜色吞掉。
@@ -27,15 +27,15 @@
 
 - 🍯 露珠：补充能量，让你再亮一会儿。
 
-<img src="E:\Obeliskw\blind-dance\blind-dance-main\images\honey.png" alt="honey" style="zoom:33%;" />
+<img src="..//blind-dance-main/images/honey.png" alt="honey" style="zoom:33%;" />
 
 - 🕸️ 蛛网：会拖住你，还会偷走一点点光。
 
-<img src="E:\Obeliskw\blind-dance\blind-dance-main\images\spider.png" alt="spider" style="zoom: 25%;" />
+<img src="..//blind-dance-main/images/spider.png" alt="spider" style="zoom: 25%;" />
 
 - 🌀 风洞：可能把你送去陌生地方，也可能把你吹回起点附近。
 
-<img src="E:\Obeliskw\blind-dance\blind-dance-main\images\windhole.png" alt="windhole" style="zoom:33%;" />
+<img src="..//blind-dance-main/images/windhole.png" alt="windhole" style="zoom:33%;" />
 
 - ✨ 闪烁关卡：光忽明忽暗，别被它晃晕啦。
 
